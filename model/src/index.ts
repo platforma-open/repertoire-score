@@ -29,6 +29,7 @@ import {
 } from "@platforma-sdk/model";
 import { kind } from "@platforma-open/milaboratories.repertoire-score.kind";
 import { scoreBlocker } from "./blockers";
+import { applyParams, templateParams } from "./params";
 import { defaultSubtitle, scoreLabels } from "./label";
 import {
   appliedCenter,
@@ -410,7 +411,7 @@ export const defaultGraphStateScatter = (): GraphMakerState => ({
 // `optionalSignalRefs` is optional, so older data needs no step for it. The
 // `requireEnrichments` flag on a stored anchor must NOT be stripped in a migration — a migration
 // cannot query the pool, so it has no refs to replace that dependency with. The UI does it.
-const dataModel = new DataModelBuilder({ kind })
+export const dataModel = new DataModelBuilder({ kind })
   .from<BlockDataV1>("v1")
   // The old label mixed the dataset's result-pool label with the resolved tier; the subtitle is
   // recomputed from data.
@@ -425,20 +426,13 @@ const dataModel = new DataModelBuilder({ kind })
     tierMode: "default",
     weightMode: "default",
   }))
-  .init(({ params }) => ({
-    customBlockLabel: params?.customBlockLabel ?? "",
-    // Taken as given: an older template's anchor carries `requireEnrichments`, and stripping
-    // it without refs to replace it would drop the dependency.
-    inputAnchor: params?.inputAnchor,
-    filterRef: params?.filterRef,
-    // Present in templates written since MILAB-6993, so a seeded block starts synced.
-    optionalSignalRefs: params?.optionalSignalRefs,
-    presetFamily: params?.presetFamily ?? "standard",
-    tierMode: params?.tierMode ?? "default",
-    tier: params?.tier,
-    weightMode: params?.weightMode ?? "default",
-    customWeights: params?.customWeights,
-    ntMutationsCenter: params?.ntMutationsCenter,
+  // Defaults only: the block declares `applyParams`, so data from params is
+  // `applyParams(defaults, params)`.
+  .init(() => ({
+    customBlockLabel: "",
+    presetFamily: "standard",
+    tierMode: "default",
+    weightMode: "default",
     tableState: createPlDataTableStateV2(),
     graphStateHistogram: defaultGraphStateHistogram(),
     graphStateScatter: defaultGraphStateScatter(),
@@ -507,26 +501,9 @@ export const platforma = BlockModelV3.create({ dataModel, kind })
     return { inputAnchor: data.inputAnchor };
   })
 
-  // Inverse of the kind's init-params contract: the dataset, the subtitle and
-  // the whole scoring recipe -- the fields a user sets by hand. Unlike `args`
-  // above, the tier and weights are projected as stored rather than resolved:
-  // this is the user's configuration, not the run's. The table / plot states
-  // are view state, not configuration a template carries.
-  .templateParams((data) => ({
-    inputAnchor: data.inputAnchor,
-    filterRef: data.filterRef,
-    // Not user configuration, but a template restores dependencies too: the formula records
-    // WHICH signals were scored, only a ref names the block supplying one. Applying the
-    // template repoints each ref at the new project.
-    optionalSignalRefs: data.optionalSignalRefs,
-    customBlockLabel: data.customBlockLabel,
-    presetFamily: data.presetFamily,
-    tierMode: data.tierMode,
-    tier: data.tier,
-    weightMode: data.weightMode,
-    customWeights: data.customWeights,
-    ntMutationsCenter: data.ntMutationsCenter,
-  }))
+  // Both live in params.ts, which says what each field maps to and what is kept.
+  .templateParams(templateParams)
+  .applyParams(applyParams)
 
   // Datasets, each with its subset columns (`pl7.app/isSubset`, e.g. repertoire-labeling labels
   // or Lead Selection picks) as filters.
