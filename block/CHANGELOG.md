@@ -1,5 +1,12 @@
 # @platforma-open/milaboratories.repertoire-score
 
+## 2.2.0
+
+### Patch Changes
+
+- ceec61b: The block applies its params itself: a template or a params write sets the dataset, subset, label and scoring recipe, and keeps the table and plot settings.
+- 545b1ac: Update the Platforma SDK to 1.97.
+
 ## 2.1.0
 
 ### Minor Changes

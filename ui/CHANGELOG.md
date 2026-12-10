@@ -1,5 +1,14 @@
 # @platforma-open/milaboratories.repertoire-score.ui
 
+## 2.2.0
+
+### Patch Changes
+
+- 545b1ac: Update the Platforma SDK to 1.97.
+- Updated dependencies [ceec61b]
+- Updated dependencies [545b1ac]
+  - @platforma-open/milaboratories.repertoire-score.model@2.2.0
+
 ## 2.1.0
 
 ### Minor Changes
