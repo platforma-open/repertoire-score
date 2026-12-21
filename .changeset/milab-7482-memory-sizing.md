@@ -6,4 +6,4 @@
 "@platforma-open/milaboratories.repertoire-score.kind": patch
 ---
 
-The score computation requests memory from the size of its input instead of a fixed 4 GiB, so large clonotype sets no longer run out of memory.
+The score calculation sizes memory from the input. Backends without input-size support retain the 4 GiB request.
