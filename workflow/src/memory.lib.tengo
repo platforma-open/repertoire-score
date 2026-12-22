@@ -1,3 +1,9 @@
 units := import("@platforma-sdk/workflow-tengo:units")
 
-export { intercept: 4 * units.GiB, slope: 37 }
+// Cover twice the measured peak across the joined feature columns.
+configure := func(wf) {
+	wf.memIntercept(4 * units.GiB)
+	wf.memSlope(37)
+}
+
+export { configure: configure }

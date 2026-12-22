@@ -48,8 +48,8 @@ GRP := "__grp"
 computeScore := func(inputCols, keyAxisSpec, scoreSpec, ...filterArg) {
 	ll.assert(len(inputCols) > 0, "computeScore: no feature columns to score")
 
-	// 2x measured need
-	ptWf := pt.workflow().cpu(1).memIntercept(memory.intercept).memSlope(memory.slope)
+	ptWf := pt.workflow().cpu(1)
+	memory.configure(ptWf)
 	filterColumn := len(filterArg) > 0 ? filterArg[0] : undefined
 
 	// Build the joined input frame directly from the PColumns — a full join on the

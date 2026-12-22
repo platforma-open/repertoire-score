@@ -6,8 +6,13 @@ memory := import(":memory")
 
 TestScoreRam := func() {
 	for retry in [false, true] {
-		ram := sizing.ramFormula({ canRetry: retry, intercept: memory.intercept, slope: memory.slope })
-		ast := f.resolveAst(ram, {}, ["features"])
+		opts := { canRetry: retry }
+		memory.configure({
+			memIntercept: func(value) { opts.intercept = value },
+			memSlope: func(value) { opts.slope = value }
+		})
+		ram := sizing.ramFormula(opts)
+		ast := f.resolveAst(ram, {}, ["input"])
 		eval := func(bytes) {
 			return f.evaluateResource(ast, { size: func(files) { return bytes } }, "ram")
 		}
