@@ -16,7 +16,7 @@
 ll := import("@platforma-sdk/workflow-tengo:ll")
 pt := import("@platforma-sdk/workflow-tengo:pt")
 pUtil := import("@platforma-sdk/workflow-tengo:pframes.util")
-units := import("@platforma-sdk/workflow-tengo:units")
+memory := import(":memory")
 
 // The constant single-group column that turns every window op into a whole-input
 // aggregate.
@@ -49,7 +49,7 @@ computeScore := func(inputCols, keyAxisSpec, scoreSpec, ...filterArg) {
 	ll.assert(len(inputCols) > 0, "computeScore: no feature columns to score")
 
 	// 2x measured need
-	ptWf := pt.workflow().cpu(1).memIntercept(4 * units.GiB).memSlope(37)
+	ptWf := pt.workflow().cpu(1).memIntercept(memory.intercept).memSlope(memory.slope)
 	filterColumn := len(filterArg) > 0 ? filterArg[0] : undefined
 
 	// Build the joined input frame directly from the PColumns — a full join on the

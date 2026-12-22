@@ -1,0 +1,3 @@
+units := import("@platforma-sdk/workflow-tengo:units")
+
+export { intercept: 4 * units.GiB, slope: 37 }
