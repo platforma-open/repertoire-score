@@ -1,0 +1,23 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+units := import("@platforma-sdk/workflow-tengo:units")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
+sizing := import("@platforma-sdk/workflow-tengo:pt.sizing")
+memory := import(":memory")
+
+TestScoreRam := func() {
+	for retry in [false, true] {
+		opts := { canRetry: retry }
+		memory.configure({
+			memIntercept: func(value) { opts.intercept = value },
+			memSlope: func(value) { opts.slope = value }
+		})
+		ram := sizing.ramFormula(opts)
+		ast := f.resolveAst(ram, {}, ["input"])
+		eval := func(bytes) {
+			return f.evaluateResource(ast, { size: func(files) { return bytes } }, "ram")
+		}
+		test.isEqual(4 * units.GiB, eval(0))
+		test.isEqual(41 * units.GiB, eval(units.GiB))
+		test.isEqual(4 * units.GiB, f.fallbackOf(ram))
+	}
+}
