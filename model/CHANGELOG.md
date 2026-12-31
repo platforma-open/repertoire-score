@@ -1,5 +1,13 @@
 # @platforma-open/milaboratories.repertoire-score.model
 
+## 2.2.1
+
+### Patch Changes
+
+- 41192ed: The score calculation sizes memory from the input. Backends without input-size support retain the 4 GiB request.
+- Updated dependencies [41192ed]
+  - @platforma-open/milaboratories.repertoire-score.kind@1.3.1
+
 ## 2.2.0
 
 ### Minor Changes
